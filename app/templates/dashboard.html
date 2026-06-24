@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}لوحة المتابعة | مِداد{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">لوحة المتابعة اليومية</span>
+        <h1>صباح الخير، جاهز لمتابعة التحصيل؟</h1>
+        <p>كل ما تحتاجه لليوم في مكان واحد، مع تنبيه واضح للحالات المتأخرة.</p>
+    </div>
+    <div class="date-chip">اليوم · {{ today }}</div>
+</div>
+
+<div class="metrics-grid">
+    <article class="metric-card violet">
+        <div class="metric-icon">♙</div>
+        <div><span>إجمالي العملاء</span><strong>{{ metrics.clients_count }}</strong><small>عميل مسجل</small></div>
+    </article>
+    <article class="metric-card blue">
+        <div class="metric-icon">◷</div>
+        <div><span>مطلوب اليوم</span><strong>{{ metrics.due_today|money }} ج.م</strong><small>{{ metrics.due_today_count }} أقساط تحتاج متابعة</small></div>
+    </article>
+    <article class="metric-card green">
+        <div class="metric-icon">✓</div>
+        <div><span>تحصيل الشهر</span><strong>{{ metrics.collected_month|money }} ج.م</strong><small>مدفوعات مسجلة</small></div>
+    </article>
+    <article class="metric-card coral">
+        <div class="metric-icon">!</div>
+        <div><span>إجمالي المتأخر</span><strong>{{ metrics.overdue_total|money }} ج.م</strong><small>{{ metrics.overdue_count }} قسط متأخر</small></div>
+    </article>
+</div>
+
+<div class="dashboard-grid">
+    <section class="panel span-2">
+        <div class="panel-heading">
+            <div><h2>أقساط اليوم</h2><p>قائمة التحصيل المطلوبة اليوم</p></div>
+            <span class="count-pill">{{ due_today|length }}</span>
+        </div>
+        {% if due_today %}
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>العميل</th><th>العقد</th><th>القسط</th><th>المبلغ</th><th>الحالة</th><th></th></tr></thead>
+                <tbody>
+                {% for row in due_today %}
+                    <tr>
+                        <td><a class="client-cell" href="{{ url_for('main.client_detail', client_id=row.client_id) }}"><span class="avatar">{{ row.name[0] }}</span><span><strong>{{ row.name }}</strong><small>{{ row.phone }}</small></span></a></td>
+                        <td>{{ row.item_name }}</td>
+                        <td>#{{ row.installment_no }}</td>
+                        <td><strong>{{ (row.amount - row.paid_amount)|money }}</strong> ج.م</td>
+                        <td><span class="status {{ row.status }}">{{ {'paid':'مدفوع','pending':'مستحق','partial':'جزئي'}.get(row.status, row.status) }}</span></td>
+                        <td>{% if row.status != 'paid' %}<button class="button soft compact" onclick="openPayment({{ row.id }}, '{{ (row.amount-row.paid_amount) }}', '{{ row.name }}')">تسجيل دفع</button>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><span>✓</span><h3>لا توجد أقساط مستحقة اليوم</h3><p>يوم هادئ—يمكنك مراجعة المتأخرات أو التقارير.</p></div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-heading"><div><h2>آخر التحصيلات</h2><p>أحدث الدفعات المسجلة</p></div></div>
+        <div class="activity-list">
+            {% for item in recent_payments %}
+            <div class="activity-item">
+                <span class="activity-icon">✓</span>
+                <div><strong>{{ item.name }}</strong><small>{{ item.item_name }} · {{ item.payment_date }}</small></div>
+                <b>{{ item.amount|money }}</b>
+            </div>
+            {% else %}
+            <div class="empty-mini">لم تُسجل دفعات بعد.</div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel span-3">
+        <div class="panel-heading">
+            <div><h2>تحتاج متابعة</h2><p>مرتبة حسب الأقدم لضمان عدم نسيان أي عميل</p></div>
+            <a href="{{ url_for('main.clients', status='late') }}">عرض كل المتأخرين ←</a>
+        </div>
+        {% if overdue %}
+        <div class="follow-grid">
+            {% for row in overdue %}
+            <a class="follow-card" href="{{ url_for('main.client_detail', client_id=row.client_id) }}">
+                <div class="follow-top"><span class="avatar warm">{{ row.name[0] }}</span><span class="danger-dot">{{ row.late_days }} يوم تأخير</span></div>
+                <h3>{{ row.name }}</h3><p>{{ row.item_name }} · القسط #{{ row.installment_no }}</p>
+                <div><strong>{{ (row.amount-row.paid_amount)|money }} ج.م</strong><span>{{ row.phone }}</span></div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state small"><span>★</span><h3>رائع، لا توجد متأخرات</h3></div>
+        {% endif %}
+    </section>
+</div>
+
+{% include "_payment_modal.html" %}
+{% endblock %}
+

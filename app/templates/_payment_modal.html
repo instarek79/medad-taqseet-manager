@@ -1,0 +1,19 @@
+<div class="modal-backdrop" id="paymentModal" onclick="closePayment(event)">
+    <div class="modal">
+        <button class="modal-close" type="button" onclick="closePayment()">×</button>
+        <span class="eyebrow">تسجيل تحصيل مؤمّن</span>
+        <h2>دفعة من <span id="paymentClient"></span></h2>
+        <p>بعد التأكيد سيُفتح إيصال السداد الجاهز للطباعة.</p>
+        <form id="paymentForm" method="post">
+            <label><span>قيمة الدفعة</span><div class="money-input"><input id="paymentAmount" name="amount" type="number" min="0.01" step="0.01" required><b>ج.م</b></div></label>
+            <div class="form-grid">
+                <label><span>تاريخ الدفع</span><input name="payment_date" type="date" value="{{ today }}" required></label>
+                <label><span>طريقة الدفع</span><select name="method"><option value="cash">نقدي</option><option value="transfer">تحويل</option><option value="card">بطاقة</option></select></label>
+            </div>
+            <label><span>ملاحظة</span><input name="notes" placeholder="اختياري"></label>
+            <label class="secure-field"><span>كلمة سر تأكيد السداد *</span><input name="payment_password" type="password" required autocomplete="off" placeholder="أدخل كلمة السر"><small>يمكن تغييرها من شاشة الإدارة.</small></label>
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="button primary full-button">تأكيد السداد وإصدار الإيصال</button>
+        </form>
+    </div>
+</div>

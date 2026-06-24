@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}العملاء | مِداد{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">إدارة العملاء</span><h1>ملفات العملاء</h1><p>اعثر على العميل، راجع رصيده، أو أضف عقدًا جديدًا.</p></div>
+    <a class="button primary" href="{{ url_for('main.new_client') }}">＋ إضافة عميل</a>
+</div>
+<section class="panel">
+    <form class="filter-bar">
+        <div class="input-with-icon"><span>⌕</span><input name="q" value="{{ query }}" placeholder="ابحث داخل العملاء"></div>
+        <select name="status">
+            <option value="">كل الحالات</option>
+            <option value="active" {{ 'selected' if status == 'active' }}>نشط</option>
+            <option value="late" {{ 'selected' if status == 'late' }}>متأخر</option>
+            <option value="completed" {{ 'selected' if status == 'completed' }}>مكتمل</option>
+            <option value="new" {{ 'selected' if status == 'new' }}>جديد</option>
+        </select>
+        <button class="button dark">تطبيق</button>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>العميل</th><th>الحالة</th><th>العقود</th><th>الرصيد المتبقي</th><th>تاريخ الإضافة</th><th></th></tr></thead>
+            <tbody>
+            {% for client in clients %}
+            <tr>
+                <td><a class="client-cell" href="{{ url_for('main.client_detail', client_id=client.id) }}"><span class="avatar">{{ client.name[0] }}</span><span><strong>{{ client.name }}</strong><small>{{ client.phone }}</small></span></a></td>
+                <td><span class="status {{ client.status }}">{{ {'active':'نشط','late':'متأخر','completed':'مكتمل','new':'جديد'}.get(client.status) }}</span></td>
+                <td>{{ client.contracts_count }}</td>
+                <td><strong>{{ client.balance|money }} ج.م</strong></td>
+                <td>{{ client.created_at[:10] }}</td>
+                <td><a class="row-link" href="{{ url_for('main.client_detail', client_id=client.id) }}">فتح الملف ←</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6"><div class="empty-state"><span>⌕</span><h3>لا توجد نتائج</h3><p>جرّب تغيير البحث أو أضف أول عميل.</p></div></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+

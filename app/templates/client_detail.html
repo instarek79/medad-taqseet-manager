@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }} | مِداد{% endblock %}
+{% block content %}
+<div class="client-hero">
+    <div class="client-profile"><span class="avatar xl">{{ client.name[0] }}</span><div><div class="title-line"><h1>{{ client.name }}</h1><span class="status {{ client.status }}">{{ {'active':'نشط','late':'متأخر','completed':'مكتمل','new':'جديد'}.get(client.status) }}</span></div><p>{{ client.phone }}{% if client.address %} · {{ client.address }}{% endif %}</p></div></div>
+    <a class="button primary" href="{{ url_for('main.new_contract', client_id=client.id) }}">＋ عقد جديد</a>
+</div>
+
+<section class="panel profile-card profile-card-wide">
+    <div class="profile-card-heading">
+        <h2>بيانات العميل</h2>
+        <span>المعلومات الأساسية</span>
+    </div>
+    <dl>
+        <div><dt>الهاتف</dt><dd>{{ client.phone }}</dd></div>
+        <div><dt>الرقم القومي</dt><dd>{{ client.national_id or '—' }}</dd></div>
+        <div><dt>العنوان</dt><dd>{{ client.address or '—' }}</dd></div>
+        <div><dt>منذ</dt><dd>{{ client.created_at[:10] }}</dd></div>
+    </dl>
+    <div class="identity-card">
+        {% if client.identity_image %}
+            <a href="{{ url_for('main.client_identity', client_id=client.id) }}" target="_blank">
+                <img src="{{ url_for('main.client_identity', client_id=client.id) }}" alt="صورة تحقيق شخصية {{ client.name }}">
+            </a>
+        {% else %}
+            <div class="identity-placeholder">لا توجد صورة تحقيق</div>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('main.update_client_identity', client_id=client.id) }}">
+            <label><span>{{ 'تغيير' if client.identity_image else 'إضافة' }} صورة تحقيق الشخصية</span><input name="identity_image" type="file" accept=".png,.jpg,.jpeg,.webp" required></label>
+            <button class="button ghost compact">حفظ الصورة</button>
+        </form>
+    </div>
+    {% if client.notes %}<div class="note-box"><span>ملاحظات</span><p>{{ client.notes }}</p></div>{% endif %}
+</section>
+
+<div class="detail-main detail-main-wide">
+        <section class="panel">
+            <div class="panel-heading"><div><h2>العقود</h2><p>{{ contracts|length }} عقد مسجل</p></div></div>
+            <div class="contract-list">
+            {% for contract in contracts %}
+                <article class="contract-card">
+                    <div>
+                        <span class="contract-icon">▣</span>
+                        <div>
+                            <h3>{% if contract.item_type == 'mobile' %}{{ contract.brand }} {{ contract.model }}{% else %}{{ contract.item_name }}{% endif %}</h3>
+                            <p>{% if contract.item_type == 'mobile' %}{{ contract.ram }} / {{ contract.storage }} · {{ contract.item_name }} · {% endif %}بدأ {{ contract.start_date }} · {{ contract.installment_count }} قسط</p>
+                            {% if contract.serial_number %}<small class="serial-line">S/N: {{ contract.serial_number }}</small>{% endif %}
+                        </div>
+                    </div>
+                    <div class="contract-numbers">
+                        <span>الأصلي <b>{{ contract.original_price|money }}</b></span>
+                        <span>التقسيط <b>{{ contract.total_amount|money }}</b></span>
+                        <span>المدفوع <b>{{ contract.paid_total|money }}</b></span>
+                        <span>المتبقي <b>{{ (contract.installments_total-contract.paid_total)|money }}</b></span>
+                    </div>
+                    <span class="status {{ contract.status }}">{{ {'active':'نشط','late':'متأخر','completed':'مكتمل'}.get(contract.status) }}</span>
+                </article>
+            {% else %}
+                <div class="empty-state small"><span>▣</span><h3>لا توجد عقود بعد</h3><p>أنشئ عقدًا ليتم توليد الأقساط تلقائيًا.</p></div>
+            {% endfor %}
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>جدول الأقساط</h2><p>السجل الكامل للاستحقاق والسداد</p></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>المنتج</th><th>رقم القسط</th><th>الاستحقاق</th><th>القيمة</th><th>المدفوع</th><th>الحالة</th><th></th></tr></thead>
+                    <tbody>
+                    {% for row in installments %}
+                    <tr>
+                        <td>{{ row.item_name }}</td><td>#{{ row.installment_no }}</td><td>{{ row.due_date }}</td>
+                        <td>{{ row.amount|money }}</td><td>{{ row.paid_amount|money }}</td>
+                        <td><span class="status {{ row.status }}">{{ {'paid':'مدفوع','pending':'قادم','partial':'جزئي','overdue':'متأخر','partial_overdue':'جزئي متأخر'}.get(row.status) }}</span></td>
+                        <td>{% if row.status != 'paid' %}<button class="button soft compact" onclick="openPayment({{ row.id }}, '{{ row.amount-row.paid_amount }}', '{{ client.name }}')">تسجيل دفع</button>{% endif %}</td>
+                    </tr>
+                    {% else %}<tr><td colspan="7"><div class="empty-mini">لا يوجد جدول أقساط.</div></td></tr>{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <div class="panel-heading"><div><h2>إيصالات السداد</h2><p>يمكن إعادة فتح وطباعة أي إيصال سابق</p></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>رقم الإيصال</th><th>التاريخ</th><th>السلعة</th><th>القسط</th><th>المبلغ</th><th></th></tr></thead>
+                    <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>#{{ payment.id }}</td>
+                        <td>{{ payment.payment_date }}</td>
+                        <td>{{ payment.item_name }}</td>
+                        <td>#{{ payment.installment_no }}</td>
+                        <td><strong>{{ payment.amount|money }} ج.م</strong></td>
+                        <td><a class="button soft compact" href="{{ url_for('main.payment_receipt', payment_id=payment.id) }}">طباعة الإيصال</a></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6"><div class="empty-mini">لا توجد إيصالات سداد بعد.</div></td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+</div>
+{% include "_payment_modal.html" %}
+{% endblock %}

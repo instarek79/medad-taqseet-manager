@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}البحث | مِداد{% endblock %}
+{% block content %}
+<div class="search-hero">
+    <span class="eyebrow">بحث شامل</span><h1>مَن أو ما الذي تبحث عنه؟</h1>
+    <p>ابحث باسم العميل أو هاتفه أو رقمه القومي أو اسم المنتج.</p>
+    <form><span>⌕</span><input name="q" value="{{ query }}" autofocus placeholder="اكتب كلمة البحث..."><button>بحث</button></form>
+</div>
+{% if query %}
+<section class="panel">
+    <div class="panel-heading"><div><h2>نتائج “{{ query }}”</h2><p>{{ results|length }} نتائج مطابقة</p></div></div>
+    <div class="search-results">
+    {% for client in results %}
+        <a href="{{ url_for('main.client_detail', client_id=client.id) }}"><span class="avatar">{{ client.name[0] }}</span><div><h3>{{ client.name }}</h3><p>{{ client.phone }} · {{ client.address or 'بدون عنوان' }}</p></div><div class="result-balance"><small>الرصيد</small><strong>{{ client.balance|money }} ج.م</strong></div><span class="row-arrow">←</span></a>
+    {% else %}
+        <div class="empty-state"><span>⌕</span><h3>لا توجد نتيجة مطابقة</h3><p>راجع الكتابة أو جرّب رقم الهاتف.</p></div>
+    {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+

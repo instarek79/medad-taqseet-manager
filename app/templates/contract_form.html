@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}عقد جديد | مِداد{% endblock %}
+{% block content %}
+<div class="form-page">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">الخطوة 2 من 2</span>
+            <h1>إنشاء عقد لـ {{ client.name }}</h1>
+            <p>أدخل بيانات السلعة وسيُنشئ النظام جدول الأقساط شهريًا بشكل تلقائي.</p>
+        </div>
+    </div>
+    <form method="post" class="panel guided-form" oninput="updateContractPreview()">
+        <div class="guide-rail"><span class="done">✓</span><i class="done"></i><span class="done">2</span></div>
+        <div class="form-section">
+            <h2>تفاصيل السلعة وعملية التقسيط</h2>
+            <div class="form-grid">
+                <label>
+                    <span>نوع السلعة *</span>
+                    <select id="itemType" name="item_type" required onchange="toggleMobileFields()">
+                        <option value="">اختر نوع السلعة</option>
+                        <option value="mobile">هاتف محمول</option>
+                        <option value="appliance">أجهزة منزلية</option>
+                        <option value="electronics">إلكترونيات</option>
+                        <option value="furniture">أثاث</option>
+                        <option value="vehicle">مركبة أو دراجة</option>
+                        <option value="other">أخرى</option>
+                    </select>
+                </label>
+                <label>
+                    <span>تفاصيل السلعة *</span>
+                    <input name="item_name" required placeholder="مثال: هاتف جديد باللون الأسود">
+                </label>
+
+                <div class="mobile-fields full" id="mobileFields">
+                    <div class="mobile-fields-title">
+                        <strong>بيانات الهاتف المحمول</strong>
+                        <span>تظهر هذه البيانات عند اختيار هاتف محمول فقط</span>
+                    </div>
+                    <div class="form-grid">
+                        <label>
+                            <span>الماركة *</span>
+                            <input id="brand" name="brand" list="mobileBrands" placeholder="اختر أو اكتب الماركة">
+                            <datalist id="mobileBrands">
+                                <option value="Apple">
+                                <option value="Samsung">
+                                <option value="Xiaomi">
+                                <option value="OPPO">
+                                <option value="realme">
+                                <option value="vivo">
+                                <option value="HONOR">
+                                <option value="Huawei">
+                                <option value="Nokia">
+                                <option value="Infinix">
+                                <option value="Tecno">
+                                <option value="OnePlus">
+                                <option value="Google Pixel">
+                                <option value="Motorola">
+                            </datalist>
+                        </label>
+                        <label>
+                            <span>الموديل *</span>
+                            <input id="model" name="model" placeholder="مثال: iPhone 15 Pro">
+                        </label>
+                        <label>
+                            <span>الذاكرة RAM *</span>
+                            <select id="ram" name="ram">
+                                <option value="">اختر الذاكرة</option>
+                                <option>2 GB</option>
+                                <option>3 GB</option>
+                                <option>4 GB</option>
+                                <option>6 GB</option>
+                                <option>8 GB</option>
+                                <option>12 GB</option>
+                                <option>16 GB</option>
+                                <option>24 GB</option>
+                            </select>
+                        </label>
+                        <label>
+                            <span>مساحة التخزين *</span>
+                            <select id="storage" name="storage">
+                                <option value="">اختر المساحة</option>
+                                <option>32 GB</option>
+                                <option>64 GB</option>
+                                <option>128 GB</option>
+                                <option>256 GB</option>
+                                <option>512 GB</option>
+                                <option>1 TB</option>
+                                <option>2 TB</option>
+                            </select>
+                        </label>
+                        <label class="full">
+                            <span>السيريال / IMEI *</span>
+                            <input id="serialNumber" name="serial_number" placeholder="أدخل الرقم المسلسل أو IMEI">
+                        </label>
+                    </div>
+                </div>
+
+                <label>
+                    <span>القيمة الأصلية للسلعة *</span>
+                    <input id="originalPrice" name="original_price" type="number" min="0" step="0.01" required>
+                </label>
+                <label>
+                    <span>سعر البيع بالتقسيط *</span>
+                    <input id="totalAmount" name="total_amount" type="number" min="0" step="0.01" required>
+                </label>
+                <label>
+                    <span>المقدم</span>
+                    <input id="downPayment" name="down_payment" type="number" min="0" step="0.01" value="0">
+                </label>
+                <label>
+                    <span>عدد الأقساط *</span>
+                    <input id="installmentCount" name="installment_count" type="number" min="1" max="120" required value="12">
+                </label>
+                <label>
+                    <span>موعد أول قسط *</span>
+                    <input name="start_date" type="date" required value="{{ today }}">
+                </label>
+                <label class="full">
+                    <span>ملاحظات العقد</span>
+                    <textarea name="notes" rows="3"></textarea>
+                </label>
+            </div>
+            <div class="contract-preview">
+                <span>فرق سعر التقسيط<strong id="profitPreview">0.00 ج.م</strong></span>
+                <span>التمويل بعد المقدم<strong id="financedPreview">0.00 ج.م</strong></span>
+                <span>القسط الشهري التقريبي<strong id="monthlyPreview">0.00 ج.م</strong></span>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="button ghost" href="{{ url_for('main.client_detail', client_id=client.id) }}">لاحقًا</a>
+            <button class="button primary">إنشاء العقد والجدول</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

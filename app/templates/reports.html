@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}التقارير | مِداد{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">مركز التقارير</span><h1>موقف التحصيل</h1><p>قراءة واضحة للأداء الشهري والسنوي وحركة السداد.</p></div>
+    <button class="button ghost" onclick="window.print()">طباعة التقرير</button>
+</div>
+<form class="report-controls panel">
+    <div class="segmented">
+        <button name="type" value="monthly" class="{{ 'active' if period_type == 'monthly' }}">شهري</button>
+        <button name="type" value="yearly" class="{{ 'active' if period_type == 'yearly' }}">سنوي</button>
+    </div>
+    {% if period_type == 'yearly' %}
+    <input type="number" name="period" min="2000" max="2100" value="{{ period }}">
+    {% else %}
+    <input type="month" name="period" value="{{ period }}">
+    {% endif %}
+    <button class="button dark">عرض</button>
+</form>
+<div class="report-metrics">
+    <article><span>المطلوب في الفترة</span><strong>{{ summary.scheduled|money }} ج.م</strong></article>
+    <article class="positive"><span>تم تحصيله</span><strong>{{ summary.collected|money }} ج.م</strong></article>
+    <article class="negative"><span>متأخر من الفترة</span><strong>{{ summary.overdue|money }} ج.م</strong></article>
+    <article><span>نسبة التحصيل</span><strong>{{ ((summary.collected / summary.scheduled * 100) if summary.scheduled else 0)|round(1) }}%</strong></article>
+</div>
+<div class="report-grid">
+    <section class="panel">
+        <div class="panel-heading"><div><h2>اتجاه التحصيل</h2><p>آخر 12 شهرًا</p></div></div>
+        <div class="bar-chart">
+        {% set max_total = trend|map(attribute='total')|max if trend else 1 %}
+        {% for item in trend %}
+            <div class="bar-item"><div class="bar" style="height: {{ (item.total / max_total * 100) if max_total else 0 }}%"><span>{{ item.total|money }}</span></div><small>{{ item.label }}</small></div>
+        {% else %}<div class="empty-mini">سيظهر الرسم بعد تسجيل المدفوعات.</div>{% endfor %}
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-heading"><div><h2>حركة المدفوعات</h2><p>تفاصيل الفترة المحددة</p></div></div>
+        <div class="table-wrap">
+            <table><thead><tr><th>التاريخ</th><th>العميل</th><th>العقد</th><th>الطريقة</th><th>القيمة</th></tr></thead>
+            <tbody>{% for row in rows %}<tr><td>{{ row.payment_date }}</td><td>{{ row.name }}</td><td>{{ row.item_name }}</td><td>{{ {'cash':'نقدي','transfer':'تحويل','card':'بطاقة'}.get(row.method) }}</td><td><strong>{{ row.amount|money }}</strong></td></tr>{% else %}<tr><td colspan="5"><div class="empty-mini">لا توجد مدفوعات في هذه الفترة.</div></td></tr>{% endfor %}</tbody></table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}عميل جديد | مِداد{% endblock %}
+{% block content %}
+<div class="form-page">
+    <div class="page-heading">
+        <div>
+            <span class="eyebrow">الخطوة 1 من 2</span>
+            <h1>إضافة عميل جديد</h1>
+            <p>أدخل البيانات الأساسية، ثم يمكنك إنشاء عقد وجدول أقساط.</p>
+        </div>
+    </div>
+    <form method="post" enctype="multipart/form-data" class="panel guided-form">
+        <div class="guide-rail"><span class="done">1</span><i></i><span>2</span></div>
+        <div class="form-section">
+            <h2>البيانات الأساسية</h2>
+            <p>الاسم والهاتف مطلوبان، وصورة تحقيق الشخصية اختيارية.</p>
+            <div class="form-grid">
+                <label><span>اسم العميل *</span><input name="name" required autofocus placeholder="الاسم بالكامل"></label>
+                <label><span>رقم الهاتف *</span><input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"></label>
+                <label><span>الرقم القومي</span><input name="national_id" inputmode="numeric" placeholder="14 رقمًا"></label>
+                <label><span>العنوان</span><input name="address" placeholder="المدينة، المنطقة، الشارع"></label>
+                <label class="full identity-upload">
+                    <span>صورة تحقيق الشخصية — اختياري</span>
+                    <input name="identity_image" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp">
+                    <small>PNG أو JPG أو WEBP، بحد أقصى 5 ميجابايت.</small>
+                </label>
+                <label class="full"><span>ملاحظات</span><textarea name="notes" rows="4" placeholder="أي معلومات تساعد في متابعة العميل"></textarea></label>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="button ghost" href="{{ url_for('main.clients') }}">إلغاء</a>
+            <button class="button primary">حفظ ومتابعة ←</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

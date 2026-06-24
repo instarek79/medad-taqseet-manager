@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}إيصال سداد #{{ payment.id }} | مِداد{% endblock %}
+{% block content %}
+<div class="receipt-actions">
+    <a class="button ghost" href="{{ url_for('main.client_detail', client_id=payment.client_id) }}">العودة لملف العميل</a>
+    <button class="button primary" onclick="window.print()">طباعة الإيصال</button>
+</div>
+<article class="receipt">
+    <header>
+        <div class="receipt-brand"><span>م</span><div><strong>مِداد</strong><small>إدارة الأقساط والتحصيل</small></div></div>
+        <div class="receipt-number"><small>إيصال سداد رقم</small><strong>#{{ payment.id }}</strong></div>
+    </header>
+    <div class="receipt-title">
+        <h1>إيصال استلام دفعة</h1>
+        <p>تاريخ السداد: {{ payment.payment_date }}</p>
+    </div>
+    <div class="receipt-grid">
+        <div><span>استلمنا من السيد / السيدة</span><strong>{{ payment.client_name }}</strong></div>
+        <div><span>رقم الهاتف</span><strong>{{ payment.phone }}</strong></div>
+        <div><span>عن سلعة</span><strong>{% if payment.brand %}{{ payment.brand }} {{ payment.model }}{% else %}{{ payment.item_name }}{% endif %}</strong></div>
+        <div><span>رقم القسط</span><strong>#{{ payment.installment_no }}</strong></div>
+        <div><span>طريقة الدفع</span><strong>{{ {'cash':'نقدي','transfer':'تحويل','card':'بطاقة'}.get(payment.method, payment.method) }}</strong></div>
+        <div><span>قيمة الدفعة</span><strong>{{ payment.amount|money }} ج.م</strong></div>
+    </div>
+    <div class="receipt-amount">
+        <span>إجمالي المبلغ المستلم</span>
+        <strong>{{ payment.amount|money }} جنيه مصري</strong>
+    </div>
+    {% if payment.notes %}<div class="receipt-notes"><span>ملاحظات</span><p>{{ payment.notes }}</p></div>{% endif %}
+    <footer>
+        <div><span>توقيع المستلم</span><i></i></div>
+        <p>تم إصدار هذا الإيصال إلكترونيًا من نظام مِداد.</p>
+    </footer>
+</article>
+{% endblock %}
+

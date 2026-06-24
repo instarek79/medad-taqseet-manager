@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}الإدارة | مِداد{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><span class="eyebrow">إعدادات النظام</span><h1>نافذة الإدارة</h1><p>حماية عمليات السداد وإدارة سلامة ونسخ قاعدة البيانات.</p></div>
+</div>
+
+{% if default_password_warning %}
+<div class="alert error">كلمة السر ما زالت الافتراضية 1234. غيّرها الآن لحماية تسجيل المدفوعات وقاعدة البيانات.</div>
+{% endif %}
+
+<div class="admin-stats">
+    <article><span>العملاء</span><strong>{{ stats.clients_count }}</strong></article>
+    <article><span>العقود</span><strong>{{ stats.contracts_count }}</strong></article>
+    <article><span>الأقساط</span><strong>{{ stats.installments_count }}</strong></article>
+    <article><span>المدفوعات</span><strong>{{ stats.payments_count }}</strong></article>
+</div>
+
+<div class="admin-grid">
+    <section class="panel admin-card">
+        <div class="panel-heading"><div><h2>كلمة سر السداد والإدارة</h2><p>مطلوبة قبل تسجيل أي دفعة أو إدارة قاعدة البيانات</p></div><span class="admin-icon">🔒</span></div>
+        <form method="post" action="{{ url_for('main.change_admin_password') }}">
+            <label><span>كلمة السر الحالية</span><input type="password" name="current_password" required autocomplete="current-password"></label>
+            <label><span>كلمة السر الجديدة</span><input type="password" name="new_password" required minlength="4" autocomplete="new-password"></label>
+            <label><span>تأكيد كلمة السر الجديدة</span><input type="password" name="confirm_password" required minlength="4" autocomplete="new-password"></label>
+            <button class="button primary">تغيير كلمة السر</button>
+        </form>
+    </section>
+
+    <section class="panel admin-card">
+        <div class="panel-heading"><div><h2>حالة قاعدة البيانات</h2><p>فحص سريع لسلامة البيانات الحالية</p></div><span class="status {{ 'paid' if integrity == 'ok' else 'overdue' }}">{{ 'سليمة' if integrity == 'ok' else 'تحتاج فحصًا' }}</span></div>
+        <div class="database-info">
+            <div><span>نتيجة الفحص</span><strong>{{ integrity }}</strong></div>
+            <div><span>حجم القاعدة</span><strong>{{ (database_size / 1024 / 1024)|round(2) }} MB</strong></div>
+            <div><span>نوع القاعدة</span><strong>SQLite</strong></div>
+        </div>
+        <form method="post" action="{{ url_for('main.database_backup') }}">
+            <label><span>كلمة السر</span><input type="password" name="admin_password" required autocomplete="off"></label>
+            <button class="button dark">تنزيل نسخة احتياطية</button>
+        </form>
+    </section>
+
+    <section class="panel admin-card danger-zone">
+        <div class="panel-heading"><div><h2>استعادة نسخة احتياطية</h2><p>تستبدل البيانات الحالية بمحتوى ملف DB</p></div><span class="admin-icon">↻</span></div>
+        <div class="alert error">ينشئ النظام نسخة أمان تلقائية من القاعدة الحالية قبل الاستعادة.</div>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('main.database_restore') }}" onsubmit="return confirm('هل أنت متأكد من استعادة قاعدة البيانات؟')">
+            <label><span>ملف قاعدة البيانات</span><input type="file" name="database_file" accept=".db,application/vnd.sqlite3" required></label>
+            <label><span>كلمة السر</span><input type="password" name="admin_password" required autocomplete="off"></label>
+            <button class="button danger">استعادة قاعدة البيانات</button>
+        </form>
+    </section>
+</div>
+{% endblock %}

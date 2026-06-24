@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.runtime/
+.packages/
+.tmp/
+wheels/
+*.db
+uploads/
+.pytest_cache/
